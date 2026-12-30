@@ -16,6 +16,8 @@ struct Animation {
 		loopMode = LOOP;
 		maxTime = 1;
 		rect = sf::IntRect();
+		rotationStart = 0;
+		rotationEnd = 0;
 	}
 
 	sf::Texture *sheet;

@@ -16,7 +16,20 @@ namespace BulletHell {
 	// Transforms the projectile accordingly to its position, rotation and scale, taking 
 	// into account the animation
 	void BulletManager::setVertices(size_t index, Animation *anim) {
+		if (index >= MAX_ENEMY_BULLETS) {
+			return;
+		}
+
 		Bullet *bullet = &bullets[index];
+		
+		if (bullet->state == BULLET_STATE_INACTIVE) {
+			for (size_t i = 0; i < 6; i++) {
+				vertices[(index * 6) + i].position = { 0, 0 };
+				vertices[(index * 6) + i].texCoords = { 0, 0 };
+			}
+			return;
+		}
+
 		sf::IntRect frame = anim->rect;
 
 		sf::Vertex* triangles = &vertices[next_bullet * 6];
@@ -102,46 +115,6 @@ namespace BulletHell {
 		// printf("Spawning");
 
 		spawnBullet(next_bullet, params);
-		
-		/*sf::Vertex* triangles = &vertices[next_bullet * 6];
-
-		triangles[0].position = sf::Vector2f(
-			position.x - (frame.size.x / 2), position.y - (frame.size.y / 2)
-		);
-		triangles[1].position = sf::Vector2f(
-			position.x + (frame.size.x / 2), position.y - (frame.size.y / 2)
-		);
-		triangles[2].position = sf::Vector2f(
-			position.x - (frame.size.x / 2), position.y + (frame.size.y / 2)
-		);
-		triangles[3].position = sf::Vector2f(
-			position.x - (frame.size.x / 2), position.y + (frame.size.y / 2)
-		);
-		triangles[4].position = sf::Vector2f(
-			position.x + (frame.size.x / 2), position.y - (frame.size.y / 2)
-		);
-		triangles[5].position = sf::Vector2f(
-			position.x + (frame.size.x / 2), position.y + (frame.size.y / 2)
-		);
-
-		triangles[0].texCoords = sf::Vector2f(
-			frame.position.x, frame.position.y
-		);
-		triangles[1].texCoords = sf::Vector2f(
-			frame.position.x + frame.size.x, frame.position.y
-		);
-		triangles[2].texCoords = sf::Vector2f(
-			frame.position.x, frame.position.y + frame.size.y
-		);
-		triangles[3].texCoords = sf::Vector2f(
-			frame.position.x, frame.position.y + frame.size.y
-		);
-		triangles[4].texCoords = sf::Vector2f(
-			frame.position.x + frame.size.x, frame.position.y
-		);
-		triangles[5].texCoords = sf::Vector2f(
-			frame.position.x + frame.size.x, frame.position.y + frame.size.y
-		);*/
 
 		next_bullet++;
 	}
@@ -178,7 +151,7 @@ namespace BulletHell {
 
 		bullet->state = BULLET_STATE_ACTIVE;
 
-		setVertices(index, bullet->spawningAnimation);
+		setVertices(index, bullet->activeAnimation);
 	}
 
 	void BulletManager::despawnBullet(size_t index, bool turnToPoints) {
@@ -188,12 +161,12 @@ namespace BulletHell {
 
 		Bullet* bullet = &bullets[index];
 
-		bullet->animLeft = bullet->activeAnimation->maxTime;
+		bullet->animLeft = bullet->despawningAnimation->maxTime;
 		bullet->frame = 0;
 
 		bullet->state = BULLET_STATE_DESPAWNING;
 
-		setVertices(index, bullet->spawningAnimation);
+		setVertices(index, bullet->despawningAnimation);
 	}
 
 	void BulletManager::deactivateBullet(size_t index) {
@@ -202,6 +175,8 @@ namespace BulletHell {
 		}
 
 		Bullet* bullet = &bullets[index];
+
+		bullet->frame = 0;
 
 		for (size_t i = 0; i < 6; i++) {
 			vertices[(index * 6) + i].position = { 0, 0 };
@@ -216,7 +191,7 @@ namespace BulletHell {
 		sf::Vector2f movement{ 0, 0 };
 
 		size_t i {0};
-		for (Bullet bullet : bullets) {
+		for (Bullet &bullet : bullets) {
 			// Only inactive bullets do not get updated, spawning bullets and 
 			// despawning bullets need to process time
 			if (bullet.state == BULLET_STATE_INACTIVE) {
@@ -229,6 +204,7 @@ namespace BulletHell {
 			// TODO: Spawning bullets only increase animation timer and continue
 			if (bullet.state == BULLET_STATE_SPAWNING) {
 				// Fully activate the bullet and skip this frame 
+				setVertices(next_bullet, bullet.spawningAnimation);
 				if (bullet.animLeft <= 0) {
 					bullet.frame++;
 					bullet.animLeft = bullet.activeAnimation->maxTime;
@@ -236,7 +212,6 @@ namespace BulletHell {
 						activateBullet(i);
 					}
 				}
-				setVertices(next_bullet, bullet.spawningAnimation);
 
 				i++;
 				continue;
@@ -244,6 +219,7 @@ namespace BulletHell {
 
 			// TODO: Despawning bullets do the same as spawning, but at the end are fully despawned
 			if (bullet.state == BULLET_STATE_DESPAWNING) {
+				setVertices(next_bullet, bullet.despawningAnimation);
 				if (bullet.animLeft <= 0) {
 					bullet.frame++;
 					bullet.animLeft = bullet.activeAnimation->maxTime;
@@ -252,13 +228,12 @@ namespace BulletHell {
 					}
 				}
 
-				setVertices(next_bullet, bullet.despawningAnimation);
-
 				i++;
 				continue;
 			}
 
 			// By process of elimination, at this point, the projectile is in active state
+			setVertices(next_bullet, bullet.activeAnimation);
 			if (bullet.animLeft <= 0) {
 				bullet.frame++;
 				bullet.animLeft = bullet.activeAnimation->maxTime;
@@ -275,8 +250,6 @@ namespace BulletHell {
 					}
 				}
 			}
-
-			setVertices(next_bullet, bullet.activeAnimation);
 
 			if (bullet.timeLeft <= 0) {
 				// Set state to despawn

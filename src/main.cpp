@@ -87,7 +87,6 @@ int main()
 
 		window.clear();
 		window.draw(manager);
-		//window.draw(sprite);
 		window.display();
 	}
 }
