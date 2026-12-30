@@ -1,0 +1,70 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include "../enemies/Enemy.hpp"
+#include "../Anims.hpp"
+
+#define MAX_ENEMY_BULLETS 820
+
+namespace BulletHell {
+	enum BulletState {
+		BULLET_STATE_INACTIVE, 
+		BULLET_STATE_SPAWNING,
+		BULLET_STATE_ACTIVE,
+		BULLET_STATE_DESPAWNING
+	};
+
+	struct Bullet {
+		Animation *spawningAnimation;
+		Animation *activeAnimation;
+		Animation *despawningAnimation;
+		int frame;
+
+		// Movement related
+		sf::Vector2f position;
+		sf::Vector2f velocity;
+		sf::Vector2f accelForce;
+		float speed;
+		// Used to rotate the projectile through time
+		float dirChange;
+
+		float scaleX;
+		float scaleY;
+		float rotation;
+
+		// Timers 
+		float animLeft;
+		float timeLeft;
+		float oobTime;
+
+		BulletState state;
+	};
+
+	class BulletManager : public sf::Drawable {
+	public:
+		Bullet bullets[MAX_ENEMY_BULLETS];
+		size_t next_bullet{0};
+		sf::VertexArray vertices;
+
+		BulletManager();
+
+		void update(sf::Time elapsed);
+
+		void setVertices(size_t index, Animation *anim);
+
+		void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+		void createBullet(EmitterParams *params);
+
+		// Creates a bullet and sets its state to SPAWNING
+		void spawnBullet(size_t index, EmitterParams* params);
+
+		// Sets a bullet's state to ACTIVE
+		void activateBullet(size_t index);
+
+		// Sets a bullet's state to DESPAWNING
+		void despawnBullet(size_t index, bool turnToPoints);
+
+		// Sets a bullet's state to INACTIVE
+		void deactivateBullet(size_t index);
+	};
+}
