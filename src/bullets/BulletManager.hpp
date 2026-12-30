@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include "../enemies/Enemy.hpp"
 #include "../Anims.hpp"
+#include "../Globals.hpp"
 
 #define MAX_ENEMY_BULLETS 820
 

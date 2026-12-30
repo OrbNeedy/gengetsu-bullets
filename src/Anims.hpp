@@ -12,15 +12,19 @@ enum AnimationDirection {
 
 struct Animation {
 	Animation() {
-		sheet = &projectiles;
 		loopMode = LOOP;
 		maxTime = 1;
 		rect = sf::IntRect();
+
+		scaleXStart = 1;
+		scaleYStart = 1;
+		scaleXEnd = 1;
+		scaleYEnd = 1;
+
 		rotationStart = 0;
 		rotationEnd = 0;
 	}
 
-	sf::Texture *sheet;
 	sf::IntRect rect;
 	sf::Vector2f center;
 	int maxFrame;

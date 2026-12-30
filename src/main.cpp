@@ -10,8 +10,7 @@ int main()
 	window.setFramerateLimit(60);
 
 	BulletHell::BulletManager manager{};
-	//sf::Sprite sprite{projectiles};
-	//sprite.setTextureRect({ { 0, 0 },{ 8, 8 } });
+
 	Animation spawn{};
 	spawn.rect = { { 128, 32 }, { 32, 32 } };
 	spawn.center = { 16, 16 };
