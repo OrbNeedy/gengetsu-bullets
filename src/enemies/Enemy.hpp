@@ -6,14 +6,22 @@ namespace BulletHell {
 	enum AimMode {
 		CIRCLE, 
 		ANGLE, 
-		RAND
+		RAND, 
+		ANGLE_AIMED,
+		CIRCLE_AIMED
 	};
 
 	struct EmitterParams {
 		EmitterParams() {
-			timeLeft = 15;
+			timeLeft = 10;
 			count = 1;
 			stack = 1;
+			angleBase = sf::Angle::Zero;
+			angularAccel = sf::Angle::Zero;
+			deceleration = 0;
+			acceleration = 0;
+			accelForce = sf::Vector2f{};
+			aimMode = ANGLE;
 		}
 
 		Animation *spawning;
@@ -21,7 +29,16 @@ namespace BulletHell {
 		Animation *despawning;
 
 		sf::Vector2f position;
-		sf::Angle angleMin;
+
+		sf::Angle angularAccel;
+		float deceleration;
+		float acceleration;
+		sf::Vector2f accelForce;
+		
+		AimMode aimMode;
+		
+		// Angle 0 aims directly down (0, 1)
+		sf::Angle angleBase;
 		sf::Angle angleMax;
 		// Only used when stacks is more than one
 		float speedMin;
@@ -37,4 +54,6 @@ namespace BulletHell {
 		// Sound
 
 	};
+
+
 }

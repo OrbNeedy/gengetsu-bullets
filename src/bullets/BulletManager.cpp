@@ -95,7 +95,43 @@ namespace BulletHell {
 	}
 
 	void BulletManager::createBullet(EmitterParams* params) {
-		Bullet *bullet = &bullets[next_bullet];
+		sf::Angle baseDir{params->angleBase};
+		sf::Angle angleChange = sf::Angle::Zero;
+
+		if (params->count > 1) {
+			angleChange = 2 * params->angleMax / (params->count - 1);
+		}
+
+		float speed = params->speedMin;
+		float speedChange = params->speedMax - params->speedMin;
+		sf::Angle dir = baseDir;
+
+		switch (params->aimMode)
+		{
+		default:
+		case ANGLE:
+			baseDir -= params->angleMax;
+			break;
+		case CIRCLE:
+			angleChange = sf::degrees(360) / params->count;
+			break;
+		case RAND:
+			break;
+		}
+
+		for (size_t i = 0; i < params->stack; i++) {
+			speed = params->speedMin + (speedChange * i);
+			for (size_t k = 0; k < params->count; k++) {
+				dir = baseDir + (angleChange * k);
+				spawnBullet(next_bullet, params, dir, speed);
+			}
+		}
+
+		next_bullet++;
+	}
+
+	void BulletManager::spawnBullet(size_t index, EmitterParams *params, sf::Angle direction, float speed) {
+		Bullet* bullet = &bullets[next_bullet];
 		for (size_t i = 0; i < MAX_ENEMY_BULLETS; i++) {
 			if (next_bullet >= MAX_ENEMY_BULLETS) {
 				next_bullet = 0;
@@ -116,23 +152,21 @@ namespace BulletHell {
 			return;
 		}
 
-		spawnBullet(next_bullet, params);
-
-		next_bullet++;
-	}
-
-	void BulletManager::spawnBullet(size_t index, EmitterParams *params) {
-		Bullet *bullet = &bullets[index];
 		bullet->state = BULLET_STATE_SPAWNING;
 		bullet->position = params->position;
 		bullet->timeLeft = params->timeLeft;
 		bullet->animLeft = params->spawning->maxTime;
 
 		sf::Vector2f velocity{ 0, 1 };
-		velocity = velocity.rotatedBy(params->angleMin);
+		velocity = velocity.rotatedBy(direction);
 
 		bullet->velocity = velocity;
-		bullet->speed = params->speedMin;
+		bullet->speed = speed;
+
+		bullet->deceleration = params->deceleration;
+		bullet->acceleration = params->acceleration;
+		bullet->accelForce = params->accelForce;
+		bullet->angularAccel = params->angularAccel;
 
 		bullet->spawningAnimation = params->spawning;
 		bullet->activeAnimation = params->active;
@@ -258,6 +292,7 @@ namespace BulletHell {
 			}
 
 			movement = bullet.velocity * bullet.speed * delta;
+			movement += bullet.accelForce * delta;
 			bullet.position += movement;
 
 			setVertices(i, bullet.activeAnimation);
@@ -265,7 +300,7 @@ namespace BulletHell {
 			if (bullet.position.x < 0 || bullet.position.x > WINDOW_WIDTH || 
 				bullet.position.y < 0 || bullet.position.y > WINDOW_HEIGHT) {
 				bullet.oobTime += delta;
-				if (bullet.oobTime >= 10) {
+				if (bullet.oobTime >= 3) {
 					deactivateBullet(i);
 				}
 			}
@@ -275,7 +310,9 @@ namespace BulletHell {
 
 			bullet.timeLeft -= delta;
 
-			bullet.velocity += bullet.accelForce * delta;
+			bullet.speed += bullet.acceleration * delta;
+			bullet.speed -= (bullet.deceleration * bullet.speed * delta);
+			bullet.velocity = bullet.velocity.rotatedBy(bullet.angularAccel * delta);
 
 			if (bullet.timeLeft <= 0) {
 				despawnBullet(i, false);

@@ -17,12 +17,34 @@ int main()
 	sf::Clock clock;
 	float bulletTimer = 0;
 	BulletHell::EmitterParams params{ };
-	params.angleMin = sf::degrees(0);
-	params.speedMin = 80;
+	params.aimMode = BulletHell::CIRCLE;
+	params.angleMax = sf::degrees(90);
+	params.count = 20;
+	params.speedMin = 180;
+	params.speedMax = 120;
+	params.acceleration = 0;
+	params.deceleration = 0;
+	params.angularAccel = sf::degrees(0);
+	params.accelForce = sf::Vector2f(0, 0);
 	params.position = { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 };
 	params.spawning = &pink_spawn;
-	params.active = &heart;
+	params.active = &pink_active;
 	params.despawning = &despawn_no_time;
+
+	BulletHell::EmitterParams smallParams{};
+	smallParams.aimMode = BulletHell::CIRCLE;
+	smallParams.angleBase = sf::degrees(180);
+	smallParams.angleMax = sf::degrees(90);
+	smallParams.count = 10;
+	smallParams.stack = 4;
+	smallParams.speedMin = 60;
+	smallParams.speedMax = 120;
+	smallParams.angularAccel = sf::degrees(25);
+	smallParams.deceleration = -1;
+	smallParams.position = { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 };
+	smallParams.spawning = &white_spawn;
+	smallParams.active = &white_small;
+	smallParams.despawning = &white_despawn;
 
 	while (window.isOpen())
 	{
@@ -47,8 +69,9 @@ int main()
 		}
 		clock.restart();
 
-		if (bulletTimer >= 0.8) {
+		if (bulletTimer >= 1.6) {
 			manager.createBullet(&params);
+			// manager.createBullet(&smallParams);
 			bulletTimer = 0;
 		}
 		else {

@@ -4,9 +4,16 @@
 #include "../Anims.hpp"
 #include "../Globals.hpp"
 
-#define MAX_ENEMY_BULLETS 820
+#define MAX_ENEMY_BULLETS 1000
 
 namespace BulletHell {
+	enum SpecialProjectile {
+		BOUNCE_NO_REPEAT,
+		BOUNCE_LIMITED, 
+		SLOW_DOWN_AND_AIM, 
+		SLOW_DOWN_AND_MOVE
+	};
+
 	enum BulletState {
 		BULLET_STATE_INACTIVE, 
 		BULLET_STATE_SPAWNING,
@@ -23,10 +30,19 @@ namespace BulletHell {
 		// Movement related
 		sf::Vector2f position;
 		sf::Vector2f velocity;
-		sf::Vector2f accelForce;
 		float speed;
+		float deceleration;
+		float acceleration;
+		sf::Vector2f accelForce;
 		// Used to rotate the projectile through time
-		float dirChange;
+		sf::Angle angularAccel;
+		// Special bullets use this for their movement
+		union exParams {
+			int bouncesLeft;
+			bool bounced[4];
+			bool notStoppedYet;
+		};
+
 
 		float scaleX;
 		float scaleY;
@@ -58,7 +74,7 @@ namespace BulletHell {
 		void createBullet(EmitterParams *params);
 
 		// Creates a bullet and sets its state to SPAWNING
-		void spawnBullet(size_t index, EmitterParams* params);
+		void spawnBullet(size_t index, EmitterParams* params, sf::Angle direction, float speed);
 
 		// Sets a bullet's state to ACTIVE
 		void activateBullet(size_t index);
