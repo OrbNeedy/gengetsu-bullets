@@ -3,6 +3,12 @@
 #include "../Anims.hpp"
 
 namespace BulletHell {
+	enum AimMode {
+		CIRCLE, 
+		ANGLE, 
+		RAND
+	};
+
 	struct EmitterParams {
 		EmitterParams() {
 			timeLeft = 15;
@@ -29,5 +35,6 @@ namespace BulletHell {
 
 		float timeLeft;
 		// Sound
+
 	};
 }

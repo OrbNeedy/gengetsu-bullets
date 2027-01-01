@@ -13,7 +13,7 @@ FetchContent_Declare(SFML
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
 
-add_executable(main src/main.cpp "src/bullets/BulletManager.hpp" "src/bullets/BulletManager.cpp" "src/enemies/Enemy.hpp" "src/Globals.hpp" "src/Anims.hpp")
+add_executable(main src/main.cpp "src/bullets/BulletManager.hpp" "src/bullets/BulletManager.cpp" "src/enemies/Enemy.hpp" "src/Globals.hpp" "src/Anims.hpp" "src/Anims.cpp" "src/Sounds.hpp")
 target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE SFML::Graphics)
 

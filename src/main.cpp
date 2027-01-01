@@ -1,8 +1,8 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
+#include "Anims.hpp"
 #include "Globals.hpp"
 #include "bullets/BulletManager.hpp"
-#include "Anims.hpp"
 
 int main()
 {
@@ -11,33 +11,8 @@ int main()
 
 	BulletHell::BulletManager manager{};
 
-	Animation spawn{};
-	spawn.rect = { { 128, 32 }, { 32, 32 } };
-	spawn.center = { 16, 16 };
-	spawn.maxFrame = 1;
-	spawn.maxTime = 0.2;
-	spawn.scaleXStart = 1;
-	spawn.scaleXEnd = 0;
-	spawn.scaleYStart = 1;
-	spawn.scaleYEnd = 0;
-
-	Animation active{};
-	active.rect = { { 16, 0 },{ 16, 16 } };
-	active.center = { 8, 8 };
-	active.maxFrame = 1;
-	active.scaleXStart = 1;
-	active.scaleXEnd = 1;
-	active.scaleYStart = 1;
-	active.scaleYEnd = 1;
-
-	Animation despawn{};
-	despawn.rect = { { 16, 0 },{ 16, 16 } };
-	despawn.center = { 8, 8 };
-	despawn.maxFrame = 1;
-	despawn.scaleXStart = 1;
-	despawn.scaleXEnd = 2;
-	despawn.scaleYStart = 1;
-	despawn.scaleYEnd = 2;
+	loadAnimations();
+	projectiles.setSmooth(false);
 
 	sf::Clock clock;
 	float bulletTimer = 0;
@@ -45,11 +20,9 @@ int main()
 	params.angleMin = sf::degrees(0);
 	params.speedMin = 80;
 	params.position = { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 };
-	params.spawning = &spawn;
-	params.active = &active;
-	params.despawning = &despawn;
-	//params.spriteRect = { { 0, 0 }, { 16, 16 } };
-	//params.spriteCenter = { 8, 8 };
+	params.spawning = &pink_spawn;
+	params.active = &heart;
+	params.despawning = &despawn_no_time;
 
 	while (window.isOpen())
 	{
@@ -74,7 +47,7 @@ int main()
 		}
 		clock.restart();
 
-		if (bulletTimer >= 0.5) {
+		if (bulletTimer >= 0.8) {
 			manager.createBullet(&params);
 			bulletTimer = 0;
 		}

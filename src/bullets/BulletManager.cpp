@@ -4,10 +4,7 @@ namespace BulletHell {
 	BulletManager::BulletManager() :
 		vertices(sf::PrimitiveType::Triangles, MAX_ENEMY_BULLETS * 6)
 	{
-		// Set memory to 0, starting from the pointer and ending at pointer + size
-		//memset(this, 0, sizeof(BulletManager));
-		memset(bullets, 0, sizeof(bullets));
-		for (Bullet bullet : bullets) {
+		for (Bullet &bullet : bullets) {
 			bullet.state = BULLET_STATE_INACTIVE;
 		}
 		next_bullet = 0;
@@ -16,19 +13,13 @@ namespace BulletHell {
 	// Transforms the projectile accordingly to its position, rotation and scale, taking 
 	// into account the animation
 	void BulletManager::setVertices(size_t index, Animation *anim) {
+		// ZXShady helped me make this work properly 
+		// Also helped me improve the code quality
 		if (index >= MAX_ENEMY_BULLETS) {
 			return;
 		}
 
 		Bullet *bullet = &bullets[index];
-		
-		/*if (bullet->state == BULLET_STATE_INACTIVE) {
-			for (size_t i = 0; i < 6; i++) {
-				vertices[(index * 6) + i].position = { 0, 0 };
-				vertices[(index * 6) + i].texCoords = { 0, 0 };
-			}
-			return;
-		}*/
 
 		sf::IntRect frame = anim->rect;
 
@@ -41,6 +32,11 @@ namespace BulletHell {
 
 		bullet->rotation = anim->rotationStart + ((anim->rotationEnd - anim->rotationStart) * progress);
 
+		bullet->color.r = anim->colorStart.r + ((anim->colorEnd.r - anim->colorStart.r) * progress);
+		bullet->color.g = anim->colorStart.g + ((anim->colorEnd.g - anim->colorStart.g) * progress);
+		bullet->color.b = anim->colorStart.b + ((anim->colorEnd.b - anim->colorStart.b) * progress);
+		bullet->color.a = anim->colorStart.a + ((anim->colorEnd.a - anim->colorStart.a) * progress);
+
 		float offset = bullet->frame * frame.size.x;
 
 		// Not counting position offset
@@ -50,18 +46,18 @@ namespace BulletHell {
 		).rotatedBy(sf::radians(bullet->rotation));
 
 		sf::Vector2 topRight = sf::Vector2f(
-			frame.size.x - anim->center.x * bullet->scaleX,
+			(frame.size.x - anim->center.x) * bullet->scaleX,
 			-anim->center.y * bullet->scaleY
 		).rotatedBy(sf::radians(bullet->rotation));
 
 		sf::Vector2 bottomLeft = sf::Vector2f(
 			-anim->center.x * bullet->scaleX,
-			frame.size.y - anim->center.y * bullet->scaleY
+			(frame.size.y - anim->center.y) * bullet->scaleY
 		).rotatedBy(sf::radians(bullet->rotation));
 
 		sf::Vector2 bottomRight = sf::Vector2f(
-			frame.size.x - anim->center.x * bullet->scaleX,
-			frame.size.y - anim->center.y * bullet->scaleY
+			(frame.size.x - anim->center.x) * bullet->scaleX,
+			(frame.size.y - anim->center.y) * bullet->scaleY
 		).rotatedBy(sf::radians(bullet->rotation));
 
 		triangles[0].position = position + topLeft;
@@ -89,6 +85,13 @@ namespace BulletHell {
 		triangles[5].texCoords = sf::Vector2f(
 			frame.position.x + frame.size.x + offset, frame.position.y + frame.size.y
 		);
+
+		triangles[0].color = bullet->color;
+		triangles[1].color = bullet->color;
+		triangles[2].color = bullet->color;
+		triangles[3].color = bullet->color;
+		triangles[4].color = bullet->color;
+		triangles[5].color = bullet->color;
 	}
 
 	void BulletManager::createBullet(EmitterParams* params) {
@@ -112,7 +115,6 @@ namespace BulletHell {
 		if (next_bullet >= MAX_ENEMY_BULLETS) {
 			return;
 		}
-		// printf("Spawning");
 
 		spawnBullet(next_bullet, params);
 
@@ -207,8 +209,8 @@ namespace BulletHell {
 				setVertices(i, bullet.spawningAnimation);
 				if (bullet.animLeft <= 0) {
 					bullet.frame++;
-					bullet.animLeft = bullet.activeAnimation->maxTime;
-					if (bullet.frame >= bullet.activeAnimation->maxFrame) {
+					bullet.animLeft = bullet.spawningAnimation->maxTime;
+					if (bullet.frame >= bullet.spawningAnimation->maxFrame) {
 						activateBullet(i);
 					}
 				}
@@ -221,8 +223,8 @@ namespace BulletHell {
 				setVertices(i, bullet.despawningAnimation);
 				if (bullet.animLeft <= 0) {
 					bullet.frame++;
-					bullet.animLeft = bullet.activeAnimation->maxTime;
-					if (bullet.frame >= bullet.activeAnimation->maxFrame) {
+					bullet.animLeft = bullet.despawningAnimation->maxTime;
+					if (bullet.frame >= bullet.despawningAnimation->maxFrame) {
 						deactivateBullet(i);
 					}
 				}

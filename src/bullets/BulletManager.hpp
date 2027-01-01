@@ -31,6 +31,7 @@ namespace BulletHell {
 		float scaleX;
 		float scaleY;
 		float rotation;
+		sf::Color color;
 
 		// Timers 
 		float animLeft;
@@ -42,7 +43,7 @@ namespace BulletHell {
 
 	class BulletManager : public sf::Drawable {
 	public:
-		Bullet bullets[MAX_ENEMY_BULLETS];
+		Bullet bullets[MAX_ENEMY_BULLETS]{};
 		size_t next_bullet{0};
 		sf::VertexArray vertices;
 
