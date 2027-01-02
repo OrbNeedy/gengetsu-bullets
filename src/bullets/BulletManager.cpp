@@ -130,7 +130,8 @@ namespace BulletHell {
 		next_bullet++;
 	}
 
-	void BulletManager::spawnBullet(size_t index, EmitterParams *params, sf::Angle direction, float speed) {
+	void BulletManager::spawnBullet(size_t index, EmitterParams *params, 
+		sf::Angle direction, float speed) {
 		Bullet* bullet = &bullets[next_bullet];
 		for (size_t i = 0; i < MAX_ENEMY_BULLETS; i++) {
 			if (next_bullet >= MAX_ENEMY_BULLETS) {
@@ -153,6 +154,10 @@ namespace BulletHell {
 		}
 
 		bullet->state = BULLET_STATE_SPAWNING;
+
+		bullet->special = params->special;
+		bullet->specialParams = params->specialParams;
+
 		bullet->position = params->position;
 		bullet->timeLeft = params->timeLeft;
 		bullet->animLeft = params->spawning->maxTime;
@@ -293,7 +298,10 @@ namespace BulletHell {
 
 			movement = bullet.velocity * bullet.speed * delta;
 			movement += bullet.accelForce * delta;
+
 			bullet.position += movement;
+
+			updateSpecial(elapsed, i);
 
 			setVertices(i, bullet.activeAnimation);
 
@@ -319,6 +327,75 @@ namespace BulletHell {
 			}
 
 			i++;
+		}
+	}
+
+	void BulletManager::updateSpecial(sf::Time elapsed, size_t index) {
+		Bullet &bullet = bullets[index];
+
+		switch (bullet.special)
+		{
+		default:
+			break;
+		case BOUNCE_NO_REPEAT:
+			if (bullet.specialParams.bounced[0] && bullet.position.y <= GAME_REGION_TOP) {
+				bullet.specialParams.bounced[0] = false;
+				bullet.position.y = GAME_REGION_TOP + 1;
+				bullet.velocity.y *= -1;
+			}
+			if (bullet.specialParams.bounced[1] && bullet.position.x >= GAME_REGION_RIGHT) {
+				bullet.specialParams.bounced[1] = false;
+				bullet.position.x = GAME_REGION_RIGHT - 1;
+				bullet.velocity.x *= -1;
+			}
+			if (bullet.specialParams.bounced[2] && bullet.position.y >= GAME_REGION_BOTTOM) {
+				bullet.specialParams.bounced[2] = false;
+				bullet.position.y = GAME_REGION_BOTTOM - 1;
+				bullet.velocity.y *= -1;
+			}
+			if (bullet.specialParams.bounced[3] && bullet.position.x <= GAME_REGION_LEFT) {
+				bullet.specialParams.bounced[3] = false;
+				bullet.position.x = GAME_REGION_LEFT + 1;
+				bullet.velocity.x *= -1;
+			}
+			break;
+		case BOUNCE_LIMITED:
+			if (bullet.specialParams.bouncesLeft <= 0) {
+				break;
+			}
+
+			if (bullet.position.y <= GAME_REGION_TOP) {
+				bullet.position.y = GAME_REGION_TOP + 1;
+				bullet.velocity.y *= -1;
+				bullet.specialParams.bouncesLeft--;
+			}
+			if (bullet.position.x >= GAME_REGION_RIGHT) {
+				bullet.position.x = GAME_REGION_RIGHT - 1;
+				bullet.velocity.x *= -1;
+				bullet.specialParams.bouncesLeft--;
+			}
+			if (bullet.position.y >= GAME_REGION_BOTTOM) {
+				bullet.position.y = GAME_REGION_BOTTOM - 1;
+				bullet.velocity.y *= -1;
+				bullet.specialParams.bouncesLeft--;
+			}
+			if (bullet.position.x <= GAME_REGION_LEFT) {
+				bullet.position.x = GAME_REGION_LEFT + 1;
+				bullet.velocity.x *= -1;
+				bullet.specialParams.bouncesLeft--;
+			}
+			break;
+		case SLOW_DOWN_AND_MOVE:
+			if (bullet.specialParams.notStoppedYet) {
+				bullet.speed *= 0.95f;
+				bullet.oobTime = 0;
+				if (bullet.speed <= 1) {
+					bullet.specialParams.notStoppedYet = false;
+					bullet.speed = bullet.specialParams.newSpeed;
+					bullet.velocity = bullet.specialParams.newDirection;
+				}
+			}
+			break;
 		}
 	}
 

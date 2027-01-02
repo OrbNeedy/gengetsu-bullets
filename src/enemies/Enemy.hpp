@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "../Anims.hpp"
+#include "../bullets/BulletData.hpp"
 
 namespace BulletHell {
 	enum AimMode {
@@ -22,7 +23,11 @@ namespace BulletHell {
 			acceleration = 0;
 			accelForce = sf::Vector2f{};
 			aimMode = ANGLE;
+			special = NONE;
 		}
+
+		SpecialProjectile special;
+		exParams specialParams;
 
 		Animation *spawning;
 		Animation *active;

@@ -19,16 +19,21 @@ int main()
 	BulletHell::EmitterParams params{ };
 	params.aimMode = BulletHell::CIRCLE;
 	params.angleMax = sf::degrees(90);
-	params.count = 20;
+	params.count = 12;
+	params.timeLeft = 30;
 	params.speedMin = 180;
 	params.speedMax = 120;
+	params.special = SLOW_DOWN_AND_MOVE;
+	params.specialParams.notStoppedYet = true;
+	params.specialParams.newDirection = sf::Vector2f{1, 0};
+	params.specialParams.newSpeed = 100;
 	params.acceleration = 0;
 	params.deceleration = 0;
-	params.angularAccel = sf::degrees(0);
+	params.angularAccel = sf::degrees(60);
 	params.accelForce = sf::Vector2f(0, 0);
 	params.position = { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 };
 	params.spawning = &pink_spawn;
-	params.active = &pink_active;
+	params.active = &heart;
 	params.despawning = &despawn_no_time;
 
 	BulletHell::EmitterParams smallParams{};

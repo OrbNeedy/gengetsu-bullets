@@ -7,25 +7,15 @@
 #define MAX_ENEMY_BULLETS 1000
 
 namespace BulletHell {
-	enum SpecialProjectile {
-		BOUNCE_NO_REPEAT,
-		BOUNCE_LIMITED, 
-		SLOW_DOWN_AND_AIM, 
-		SLOW_DOWN_AND_MOVE
-	};
-
-	enum BulletState {
-		BULLET_STATE_INACTIVE, 
-		BULLET_STATE_SPAWNING,
-		BULLET_STATE_ACTIVE,
-		BULLET_STATE_DESPAWNING
-	};
-
 	struct Bullet {
 		Animation *spawningAnimation;
 		Animation *activeAnimation;
 		Animation *despawningAnimation;
 		int frame;
+
+		SpecialProjectile special;
+		// Special bullets use this for their movement
+		union exParams specialParams;
 
 		// Movement related
 		sf::Vector2f position;
@@ -36,13 +26,6 @@ namespace BulletHell {
 		sf::Vector2f accelForce;
 		// Used to rotate the projectile through time
 		sf::Angle angularAccel;
-		// Special bullets use this for their movement
-		union exParams {
-			int bouncesLeft;
-			bool bounced[4];
-			bool notStoppedYet;
-		};
-
 
 		float scaleX;
 		float scaleY;
@@ -66,6 +49,8 @@ namespace BulletHell {
 		BulletManager();
 
 		void update(sf::Time elapsed);
+
+		void updateSpecial(sf::Time elapsed, size_t index);
 
 		void setVertices(size_t index, Animation *anim);
 
